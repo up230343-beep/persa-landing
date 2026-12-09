@@ -1,0 +1,51 @@
+# PERSA Comercializadora · catálogo web
+
+Sitio estático de PERSA Comercializadora para mostrar tóner, tinta y rollos térmicos en Aguascalientes y atender consultas por WhatsApp. La versión copiada aquí es una base local de diciembre de 2026, pendiente de revisión antes de publicarse.
+
+## Arranque local
+
+Desde la raíz del repositorio, con Python 3.11 o posterior
+
+```powershell
+python -m http.server 8000 --directory sitio
+```
+
+Abrir `http://localhost:8000/`. La página también se puede abrir desde `sitio/index.html`, pero un servidor local facilita comprobar rutas y fichas.
+
+## Reconstruir el sitio
+
+```powershell
+python herramientas/build_sitio.py
+```
+
+El generador utiliza la biblioteca estándar de Python. Lee `sitio/plantilla.html` y `sitio/productos.js`, y escribe `sitio/index.html`, fichas en `sitio/producto/`, `sitio/sitemap.xml` y `sitio/robots.txt`. Editar las fuentes, no solo los archivos generados. Los cuatro productos propios se definen en `PROPIOS` dentro del generador; los demás están en `productos.js`.
+
+## Mapa de archivos
+
+```text
+.
+├── AGENTS.md                      Reglas e instrucciones para agentes
+├── README.md                      Arranque, mapa y estado
+├── herramientas/
+│   └── build_sitio.py             Generador del catálogo y fichas
+└── sitio/                         Carpeta raíz para hosting estático
+    ├── plantilla.html             Fuente del inicio y código del buscador
+    ├── estilos.css                Estilos compartidos
+    ├── productos.js               Datos de productos no propios
+    ├── index.html                 Inicio generado
+    ├── producto/                  Fichas individuales generadas
+    ├── img/                       Imágenes del sitio y productos
+    ├── fonts/                     Tipografía local
+    ├── aviso-de-privacidad.html    Borrador que requiere revisión
+    ├── llms.txt                   Información pública para lectores automáticos
+    ├── sitemap.xml                Generado
+    └── robots.txt                 Generado
+```
+
+## Datos y publicación
+
+Las imágenes y la tipografía incluidas en `sitio/` viajan con este repositorio. Algunos productos o fotos pueden ser provisionales; verificar su origen, derechos de uso, disponibilidad y compatibilidad antes de publicar. El catálogo refleja información histórica, no stock en tiempo real. Revisar precios y existencias antes de prometer disponibilidad.
+
+El generador contiene `https://persa.mx` para canonical, sitemap y datos estructurados. Es un valor previsto, no prueba de que el dominio esté comprado o el sitio publicado. Cambiarlo si se elige otro dominio. Revisar el aviso de privacidad con el asesor correspondiente antes de publicarlo. No subir credenciales, listas internas de proveedores, datos de clientes ni archivos de uso privado.
+
+La documentación histórica y los materiales de trabajo de PERSA viven en el proyecto local `C:\PERSA`; este repositorio contiene únicamente el sitio y lo necesario para reconstruirlo.
