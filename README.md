@@ -49,3 +49,15 @@ Las imágenes y la tipografía incluidas en `sitio/` viajan con este repositorio
 El generador contiene `https://persa.mx` para canonical, sitemap y datos estructurados. Es un valor previsto, no prueba de que el dominio esté comprado o el sitio publicado. Cambiarlo si se elige otro dominio. Revisar el aviso de privacidad con el asesor correspondiente antes de publicarlo. No subir credenciales, listas internas de proveedores, datos de clientes ni archivos de uso privado.
 
 La documentación histórica y los materiales de trabajo de PERSA viven en el proyecto local `C:\PERSA`; este repositorio contiene únicamente el sitio y lo necesario para reconstruirlo.
+
+## Inventario privado local
+
+`herramientas/crear_inventario.py` crea una base SQLite nueva fuera del repositorio. Separa el catálogo histórico, la lista del proveedor y el conteo físico. Los costos se guardan como centavos enteros y el stock del proveedor conserva la fecha de la lista. El programa no publica productos ni modifica el sitio.
+
+```powershell
+python herramientas/crear_inventario.py --fuentes C:\PERSA\plan-2027\proveedor-2026-12-09 --fisico C:\PERSA\datos\inventario.csv --salida C:\PERSA\datos\inventario-interno-2026-12-09.sqlite3
+```
+
+Se importan consumibles con cinco o más unidades de la lista histórica y laptops de la selección de dos o más; son candidatos sujetos a revisión, no stock en tiempo real. Los rollos físicos se toman del conteo aproximado existente. Las imágenes apuntan a rutas de `sitio/` y se relacionan por número de parte exacto y único o por la relación ya existente en el catálogo. Las asociaciones necesitan revisión visual y los productos sin coincidencia se quedan sin imagen. La base no sustituye automáticamente los archivos del sitio y no debe subirse al repositorio porque contiene costos y datos del proveedor. El script no sobrescribe una base existente.
+
+Para una página con varios usuarios o edición remota se puede migrar después a PostgreSQL con un servicio privado y publicar únicamente los campos aprobados. Antes de conectar la página, resolver productos duplicados, imágenes, precios y disponibilidad; este paso no crea un servidor ni cambia la página.
