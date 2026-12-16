@@ -46,6 +46,10 @@ El generador utiliza la biblioteca estándar de Python. Lee `sitio/plantilla.htm
 
 Las imágenes y la tipografía incluidas en `sitio/` viajan con este repositorio. Algunos productos o fotos pueden ser provisionales; verificar su origen, derechos de uso, disponibilidad y compatibilidad antes de publicar. El catálogo refleja información histórica, no stock en tiempo real. Revisar precios y existencias antes de prometer disponibilidad.
 
+El catálogo omite el precio si no hay un importe verificado. Para mostrarlo, agrega `precio` como número en pesos mexicanos al producto en `sitio/productos.js` o en `PROPIOS` dentro del generador y reconstruye el sitio.
+
+El sitio sigue siendo estático y no tiene inicio de sesión ni edición compartida; cada cambio requiere actualizar las fuentes y reconstruirlo.
+
 El generador contiene `https://persa.mx` para canonical, sitemap y datos estructurados. Es un valor previsto, no prueba de que el dominio esté comprado o el sitio publicado. Cambiarlo si se elige otro dominio. Revisar el aviso de privacidad con el asesor correspondiente antes de publicarlo. No subir credenciales, listas internas de proveedores, datos de clientes ni archivos de uso privado.
 
 La documentación histórica y los materiales de trabajo de PERSA viven en el proyecto local `C:\PERSA`; este repositorio contiene únicamente el sitio y lo necesario para reconstruirlo.
