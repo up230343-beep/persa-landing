@@ -22,12 +22,21 @@ El generador utiliza la biblioteca estándar de Python. Lee `sitio/plantilla.htm
 
 El catálogo usa búsqueda fija en el encabezado y filtros laterales por categoría, marca y compatibilidad; en pantallas pequeñas, los filtros se abren en un panel. La portada destaca el envío gratis en Aguascalientes y la atención de lunes a domingo. También conserva los productos PERSA, la ayuda por WhatsApp para identificar cartuchos y las preguntas frecuentes.
 
+## Publicación en GitHub Pages
+
+El workflow `.github/workflows/pages.yml` reconstruye el sitio con Python y publica únicamente `sitio/` al hacer push a `main`. También se puede iniciar manualmente desde la pestaña Actions. En Settings → Pages, selecciona GitHub Actions como fuente de publicación.
+
+Antes de publicar, ajusta `DOM` en `herramientas/build_sitio.py` a la URL elegida; actualmente está configurado como `https://persa.mx`, que es un dominio previsto y no confirmado. La rama `feature/new-site` no se publica automáticamente; integra los cambios a `main` para iniciar el despliegue.
+
 ## Mapa de archivos
 
 ```text
 .
 ├── AGENTS.md                      Reglas e instrucciones para agentes
 ├── README.md                      Arranque, mapa y estado
+├── .github/
+│   └── workflows/
+│       └── pages.yml              Despliegue en GitHub Pages
 ├── herramientas/
 │   └── build_sitio.py             Generador del catálogo y fichas
 └── sitio/                         Carpeta raíz para hosting estático
