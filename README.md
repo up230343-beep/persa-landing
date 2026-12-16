@@ -20,12 +20,23 @@ python herramientas/build_sitio.py
 
 El generador utiliza la biblioteca estándar de Python. Lee `sitio/plantilla.html` y `sitio/productos.js`, y escribe `sitio/index.html`, fichas en `sitio/producto/`, `sitio/sitemap.xml` y `sitio/robots.txt`. Editar las fuentes, no solo los archivos generados. Los cuatro productos propios se definen en `PROPIOS` dentro del generador; los demás están en `productos.js`.
 
+El catálogo usa búsqueda fija en el encabezado y filtros laterales por categoría, marca y compatibilidad; en pantallas pequeñas, los filtros se abren en un panel. La portada destaca el envío gratis en Aguascalientes y la atención de lunes a domingo. También conserva los productos PERSA, la ayuda por WhatsApp para identificar cartuchos y las preguntas frecuentes.
+
+## Publicación en GitHub Pages
+
+El workflow `.github/workflows/pages.yml` reconstruye el sitio con Python y publica únicamente `sitio/` al hacer push a `main`. También se puede iniciar manualmente desde la pestaña Actions. En Settings → Pages, selecciona GitHub Actions como fuente de publicación.
+
+Antes de publicar, ajusta `DOM` en `herramientas/build_sitio.py` a la URL elegida; actualmente está configurado como `https://persa.mx`, que es un dominio previsto y no confirmado. La rama `feature/new-site` no se publica automáticamente; integra los cambios a `main` para iniciar el despliegue.
+
 ## Mapa de archivos
 
 ```text
 .
 ├── AGENTS.md                      Reglas e instrucciones para agentes
 ├── README.md                      Arranque, mapa y estado
+├── .github/
+│   └── workflows/
+│       └── pages.yml              Despliegue en GitHub Pages
 ├── herramientas/
 │   └── build_sitio.py             Generador del catálogo y fichas
 └── sitio/                         Carpeta raíz para hosting estático
@@ -45,6 +56,10 @@ El generador utiliza la biblioteca estándar de Python. Lee `sitio/plantilla.htm
 ## Datos y publicación
 
 Las imágenes y la tipografía incluidas en `sitio/` viajan con este repositorio. Algunos productos o fotos pueden ser provisionales; verificar su origen, derechos de uso, disponibilidad y compatibilidad antes de publicar. El catálogo refleja información histórica, no stock en tiempo real. Revisar precios y existencias antes de prometer disponibilidad.
+
+El catálogo omite el precio si no hay un importe verificado. Para mostrarlo, agrega `precio` como número en pesos mexicanos al producto en `sitio/productos.js` o en `PROPIOS` dentro del generador y reconstruye el sitio.
+
+El sitio sigue siendo estático y no tiene inicio de sesión ni edición compartida; cada cambio requiere actualizar las fuentes y reconstruirlo.
 
 El generador contiene `https://persa.mx` para canonical, sitemap y datos estructurados. Es un valor previsto, no prueba de que el dominio esté comprado o el sitio publicado. Cambiarlo si se elige otro dominio. Revisar el aviso de privacidad con el asesor correspondiente antes de publicarlo. No subir credenciales, listas internas de proveedores, datos de clientes ni archivos de uso privado.
 

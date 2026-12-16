@@ -6,64 +6,90 @@
 <link rel="stylesheet" href="estilos.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&display=swap" rel="stylesheet">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Dónde compro rollos térmicos por caja en Aguascalientes?", "acceptedAnswer": {"@type": "Answer", "text": "PERSA Comercializadora surte cajas de 50 rollos térmicos 80x80 mm y paquetes de 100 rollos 57x40 mm a negocios de la ciudad de Aguascalientes. Se pide por WhatsApp al 449 170 5456 y el envío dentro de la ciudad es gratis."}}, {"@type": "Question", "name": "¿Qué rollo usa mi terminal bancaria o mi impresora de tickets?", "acceptedAnswer": {"@type": "Answer", "text": "Las terminales bancarias suelen usar rollo 57x40 mm y las impresoras de tickets o comanderas usan 80x80 mm. Si tienes duda, manda una foto de tu equipo por WhatsApp y te decimos cuál es."}}, {"@type": "Question", "name": "¿Entregan rollos y tóner a domicilio en Aguascalientes?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. No tenemos local, todo se entrega en tu negocio. El envío es gratis dentro de la ciudad de Aguascalientes."}}, {"@type": "Question", "name": "¿Dan factura?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, emitimos factura CFDI. Al hacer tu pedido compártenos tu constancia de situación fiscal."}}, {"@type": "Question", "name": "¿Venden tóner compatible para oficinas?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, tóner compatible para impresoras HP y Brother con garantía de 30 días, además de tóner y tinta originales bajo pedido."}}, {"@type": "Question", "name": "¿Cómo hago un pedido?", "acceptedAnswer": {"@type": "Answer", "text": "Escríbenos por WhatsApp al 449 170 5456 con el producto y la cantidad, y te confirmamos precio y entrega."}}]}</script>
 </head>
 <body>
-<a class="skip" href="#tit">Saltar al catálogo</a>
-<div class="top"><div class="w wrap"><span>Envío gratis en la ciudad de Aguascalientes · lunes a domingo</span><span>Factura CFDI 4.0</span></div></div>
+<a class="skip" href="#catalogo">Saltar al catálogo</a>
 <header><div class="w wrap"><a class="logo" href="./"><img src="img/logo.png" alt="PERSA Comercializadora" width="150" height="40"></a>
-<form class="buscar" id="fb" role="search"><input id="q" type="search" placeholder="Busca por impresora o cartucho, por ejemplo P1102w o 664" aria-label="Buscar"><button>Buscar</button></form>
+<form class="buscar" id="fb" role="search"><input id="q" type="search" placeholder="Modelo o número de parte" aria-label="Buscar productos"><button>Buscar</button></form>
 <a class="hc wa" href="https://wa.me/524491705456?text=Hola%2C%20quiero%20hacer%20un%20pedido">WhatsApp</a></div></header>
-<nav class="menu" aria-label="Categorías"><div class="w wrap" id="menu"></div></nav>
-<section class="hero" data-enter><div class="hero-in wrap">
- <div class="hero-head">
-  <h1>Tóner, tinta y rollos para oficinas en <span class="sub">Aguascalientes</span></h1>
-  <div class="hero-lead"><p>Envío gratis en la ciudad, de lunes a domingo. Originales HP, Epson, Brother y Canon, y compatibles con garantía. Pides por WhatsApp y llega con factura.</p>
-  <div class="acc"><a class="btn wa" href="https://wa.me/524491705456?text=Hola%2C%20quiero%20hacer%20un%20pedido">Pedir por WhatsApp</a><a class="btn linea" href="#tit">Ver el catálogo</a></div></div>
- </div>
- <div class="hero-stage"><img src="img/caja-85a-recorte.png" alt="Caja de tóner compatible 85A de PERSA" width="1172" height="428"></div>
-</div></section>
-<main class="w wrap">
-<ul class="ventajas"><li><b>Envío gratis</b> en la ciudad de Aguascalientes</li><li><b>Lunes a domingo</b> incluye fines de semana</li><li><b>Factura</b> CFDI 4.0</li><li><b>Te decimos</b> cuál le queda a tu equipo</li></ul>
-</main><section class="banda"><div class="w wrap"><h2>Productos PERSA</h2><p class="bajada">Tóner compatible con garantía de 30 días y rollos térmicos.</p>
-<div class="grid" id="propios"></div></div></section><main class="w wrap">
-<h2>Compra por marca de impresora</h2>
-<div class="marcas" id="marcas"></div>
-<h2 id="tit">Originales disponibles en Aguascalientes <small id="cuenta"></small></h2>
+<main class="catalogo w wrap" id="catalogo">
+<section class="catalogo-intro"><p class="eyebrow">Catálogo PERSA</p><h1>Encuentra el consumible para tu equipo</h1><p>Busca por modelo o filtra por categoría y marca.</p>
+<section class="servicios-destacados" aria-label="Envío y atención"><div class="servicio-dato"><strong>Envío gratis</strong><span>En la ciudad de Aguascalientes</span></div><div class="servicio-dato"><strong>Lunes a domingo</strong><span>Incluye fines de semana</span></div></section>
+</section>
+<div class="catalogo-layout">
+<aside class="filtros" id="filtros" aria-label="Filtros del catálogo">
+<button class="filtros-toggle" id="toggleFiltros" type="button" aria-expanded="false" aria-controls="panelFiltros">Filtros <span id="filtrosActivos"></span></button>
+<button class="filtros-backdrop" id="filtrosBackdrop" type="button" aria-label="Cerrar filtros" hidden></button>
+<div class="filtros-panel" id="panelFiltros">
+<div class="filtros-panel-head"><h2 id="filtrosTitulo">Filtrar productos</h2><button class="filtros-cerrar" id="cerrarFiltros" type="button">Cerrar</button></div>
+<section class="filtro-grupo"><h3>Categoría</h3><nav class="menu" aria-label="Filtrar por categoría"><div id="menu"></div></nav></section>
+<section class="filtro-grupo" id="grupoMarcas" hidden><h3>Marca</h3><div id="marcasFiltro"></div></section>
+<section class="filtro-grupo"><label for="compatQ">Compatibilidad con impresora</label><input id="compatQ" type="search" placeholder="Modelo de impresora"></section>
+<button class="limpiar-filtros" id="limpiarFiltros" type="button" hidden>Limpiar filtros</button>
+<button class="ver-resultados" id="verResultados" type="button">Ver productos</button>
+</div>
+</aside>
+<section class="catalogo-resultados" aria-label="Productos">
+<h2 id="tit">Catálogo de productos <small id="cuenta" aria-live="polite"></small></h2>
 <div class="grid" id="grid"></div>
 <button class="mas" id="mas" hidden>Ver más productos</button>
+</section>
+</div>
+<section class="banda"><div class="banda-interior"><h2>Productos PERSA</h2><p class="bajada">Tóner compatible con garantía de 30 días y rollos térmicos.</p>
+<div class="grid" id="propios"></div></div></section>
 <section class="emp"><div><h3>¿No sabes qué cartucho usa tu impresora?</h3><p>Mándanos una foto de la etiqueta del cartucho o del modelo de tu impresora y te decimos cuál es.</p></div><a class="wa" href="https://wa.me/524491705456?text=Hola%2C%20no%20s%C3%A9%20qu%C3%A9%20cartucho%20usa%20mi%20impresora">Enviar foto por WhatsApp</a></section>
-<section class="faq" id="preguntas"><h2>Preguntas frecuentes</h2><details><summary>¿Dónde compro rollos térmicos por caja en Aguascalientes?</summary><p>PERSA Comercializadora surte cajas de 50 rollos térmicos 80x80 mm y paquetes de 100 rollos 57x40 mm a negocios de la ciudad de Aguascalientes. Se pide por WhatsApp al 449 170 5456 y el envío dentro de la ciudad es gratis.</p></details><details><summary>¿Qué rollo usa mi terminal bancaria o mi impresora de tickets?</summary><p>Las terminales bancarias suelen usar rollo 57x40 mm y las impresoras de tickets o comanderas usan 80x80 mm. Si tienes duda, manda una foto de tu equipo por WhatsApp y te decimos cuál es.</p></details><details><summary>¿Entregan rollos y tóner a domicilio en Aguascalientes?</summary><p>Sí. No tenemos local, todo se entrega en tu negocio. El envío es gratis dentro de la ciudad de Aguascalientes.</p></details><details><summary>¿Dan factura?</summary><p>Sí, emitimos factura CFDI. Al hacer tu pedido compártenos tu constancia de situación fiscal.</p></details><details><summary>¿Venden tóner compatible para oficinas?</summary><p>Sí, tóner compatible para impresoras HP y Brother con garantía de 30 días, además de tóner y tinta originales bajo pedido.</p></details><details><summary>¿Cómo hago un pedido?</summary><p>Escríbenos por WhatsApp al 449 170 5456 con el producto y la cantidad, y te confirmamos precio y entrega.</p></details></section>
+<section class="faq" id="preguntas"><h2>Preguntas frecuentes</h2>
+<details><summary>¿Dónde compro rollos térmicos por caja en Aguascalientes?</summary><p>PERSA Comercializadora surte cajas de 50 rollos térmicos 80x80 mm y paquetes de 100 rollos 57x40 mm a negocios de la ciudad de Aguascalientes. Se pide por WhatsApp al 449 170 5456 y el envío dentro de la ciudad es gratis.</p></details>
+<details><summary>¿Qué rollo usa mi terminal bancaria o mi impresora de tickets?</summary><p>Las terminales bancarias suelen usar rollo 57x40 mm y las impresoras de tickets o comanderas usan 80x80 mm. Si tienes duda, manda una foto de tu equipo por WhatsApp y te decimos cuál es.</p></details>
+<details><summary>¿Entregan rollos y tóner a domicilio en Aguascalientes?</summary><p>Sí, entregamos a domicilio en la ciudad de Aguascalientes. Escríbenos por WhatsApp para confirmar cobertura y condiciones.</p></details>
+<details><summary>¿Dan factura?</summary><p>Sí, emitimos factura CFDI. Al hacer tu pedido compártenos tu constancia de situación fiscal.</p></details>
+<details><summary>¿Venden tóner compatible para oficinas?</summary><p>Sí, tóner compatible para impresoras HP y Brother con garantía de 30 días, además de tóner y tinta originales bajo pedido.</p></details>
+<details><summary>¿Cómo hago un pedido?</summary><p>Escríbenos por WhatsApp al 449 170 5456 con el producto y la cantidad, y te confirmamos precio y entrega.</p></details></section>
 </main>
 <footer><div class="w wrap">PERSA Comercializadora · Aguascalientes, Ags. · WhatsApp (449) 170 5456 · <a href="aviso-de-privacidad.html">Aviso de privacidad</a><br>Las marcas mencionadas pertenecen a sus respectivos dueños. Los productos compatibles no son fabricados por esas marcas.</div></footer>
 <a class="flota wa" href="https://wa.me/524491705456?text=Hola%2C%20quiero%20hacer%20un%20pedido">WhatsApp</a>
 <script src="productos.js"></script>
 <script>
-const PROPIOS=[{s:'toner-compatible-85a-pack-de-2-ce285a',n:'Tóner compatible 85A pack de 2 (CE285A)',t:'toner',m:'HP',p:'CE285A',r:'2,000 páginas c/u',k:'HP LaserJet P1102w, P1005, P1006, P1505, M1132, M1212, M1217',f:'img/compatible-85a-real.jpg',propio:1},
-{s:'toner-compatible-tn660',n:'Tóner compatible TN660',t:'toner',m:'Brother',p:'TN660',r:'2,600 páginas',k:'Brother DCP-L2540DW, DCP-L2520DW, HL-L2360DW, HL-L2340DW, MFC-L2700DW, MFC-L2740DW',f:'img/compatible-tn660.jpg',propio:1},
-{s:'rollo-termico-80-x-80-mm-pcm',n:'Rollo térmico 80 x 80 mm PCM',t:'rollo',m:'',p:'',r:'',k:'impresoras de tickets de 80 mm (punto de venta, comandas)',f:'img/rollo-80x80.jpg',med:'80 × 80 mm',propio:1,tag:'ROLLO TÉRMICO'},
-{s:'rollo-termico-57-x-40-mm-nextep',n:'Rollo térmico 57 x 40 mm Nextep',t:'rollo',m:'',p:'',r:'',k:'terminales bancarias y miniprinters de 58 mm',f:'img/rollo-57x40.jpg',med:'57 × 40 mm',propio:1,tag:'ROLLO TÉRMICO'}];
-const P=(window.PRODUCTOS||[]).concat(PROPIOS.filter(x=>x.t==='rollo')), $=s=>document.querySelector(s);
+const PROPIOS=__PROPIOS__;
+const P=(window.PRODUCTOS||[]).concat(PROPIOS), $=s=>document.querySelector(s);
 const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[\s\-#]/g,'');
-let fil={t:'',m:''},q='',vis=24;
-const MAR=[['HP','LaserJet, DeskJet, Smart Tank'],['Epson','EcoTank y tinta'],['Brother','HL, DCP y MFC'],['Canon','Pixma y G series']];
-$('#marcas').innerHTML=MAR.map(([m,s])=>`<button data-m="${m}">${m}<small>${s}</small></button>`).join('');
-const CATS=[['','Todo'],['toner','Tóner'],['tinta','Tinta y cartuchos'],['rollo','Rollos térmicos']];
-function menu(){$('#menu').innerHTML=CATS.map(([t,l])=>`<button data-t="${t}" class="${fil.t===t&&!fil.m?'on':''}">${l}</button>`).join('')+MAR.map(([m])=>`<button data-m="${m}" class="${fil.m===m?'on':''}">Tóner y tinta ${m}</button>`).join('')}
-function card(x,i=0){const txt=encodeURIComponent(`Hola, me interesa ${x.n}${x.p?' ('+x.p+')':''}. ¿Qué precio tiene?`);
- return `<article class="p"><a class="f" href="producto/${x.s}.html">${x.med?`<span class="medida">${x.med}</span>`:`<img src="${x.f}" alt="${x.n}" loading="lazy" width="300" height="300">`}</a><div class="d"><span class="tag ${x.propio?'persa':''}">${x.tag||(x.propio?'COMPATIBLE · GARANTÍA 30 DÍAS':'EN EXISTENCIA')}</span><a href="producto/${x.s}.html"><b>${x.n}</b></a>${x.k?`<span class="k">Para ${x.k}</span>`:'<span class="k">Pregúntanos si le queda a tu equipo</span>'}${x.r?`<span class="r">Rinde ${x.r.toLowerCase()}</span>`:''}<a class="wa" href="https://wa.me/524491705456?text=${txt}">Pregunta el precio</a></div></article>`}
-function pinta(){const nq=norm(q);const L=P.filter(x=>(!fil.t||x.t===fil.t)&&(!fil.m||x.m===fil.m)&&(!nq||norm(x.n+x.p+x.k).includes(nq)));
- $('#cuenta').textContent=L.length+' productos';$('#tit').firstChild.textContent=q?`Resultados para «${q}» `:'Originales disponibles en Aguascalientes ';
- $('#grid').innerHTML=L.length?L.slice(0,vis).map((x,i)=>card(x,i)).join(''):`<div class="vacio">No lo encontramos en existencia. <a class="wa" style="display:inline-block;margin-top:10px;padding:10px 16px;border-radius:8px" href="https://wa.me/524491705456?text=${encodeURIComponent('Hola, busco '+q)}">Pregúntanos por WhatsApp</a></div>`;
- $('#mas').hidden=L.length<=vis;menu();observa()}
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-t],button[data-m]');if(!b)return;fil={t:b.dataset.t||'',m:b.dataset.m||''};vis=24;pinta();$('#tit').scrollIntoView({behavior:'smooth'})});
+let fil='',marca='',q='',compat='',vis=24;
+const CATS=[['','Todo'],['toner','Tóner'],['tinta','Tinta'],['rollo','Rollos térmicos']];
+function menu(){
+ $('#menu').innerHTML=CATS.map(([t,l])=>{const n=P.filter(x=>!t||x.t===t).length;return `<button type="button" data-t="${t}" class="${fil===t?'on':''}" aria-pressed="${fil===t}"><span>${l}</span><small>${n}</small></button>`}).join('');
+ const brands=[...new Set(P.filter(x=>(!fil||x.t===fil)&&x.m).map(x=>x.m))].sort();
+ $('#grupoMarcas').hidden=brands.length===0;
+ $('#marcasFiltro').innerHTML=brands.length?`<button type="button" data-brand="" class="${marca===''?'on':''}" aria-pressed="${marca==='' }"><span>Todas</span><small>${P.filter(x=>!fil||x.t===fil).length}</small></button>${brands.map(b=>{const n=P.filter(x=>(!fil||x.t===fil)&&x.m===b).length;return `<button type="button" data-brand="${b}" class="${marca===b?'on':''}" aria-pressed="${marca===b}"><span>${b}</span><small>${n}</small></button>`}).join('')}`:'';
+}
+function precio(x){return typeof x.precio==='number'&&Number.isFinite(x.precio)&&x.precio>0?`<strong class="precio">${new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(x.precio)}</strong>`:''}
+function card(x){const txt=encodeURIComponent(`Hola, me interesa ${x.n}${x.p?' ('+x.p+')':''}. ¿Qué precio tiene?`);
+ const imagen=x.f?`<img src="${x.f}" alt="${x.n}" loading="lazy" width="300" height="300">`:`<span class="medida">${x.med||''}</span>`;
+ const etiqueta=x.tag||(x.propio&&x.t==='toner'?'Compatible · garantía 30 días':CATS.find(([t])=>t===x.t)?.[1]||'Producto');
+ return `<article class="p"><a class="f" href="producto/${x.s}.html">${imagen}</a><div class="d"><span class="tag ${x.propio&&x.t==='toner'?'persa':''}">${etiqueta}</span><a href="producto/${x.s}.html"><b>${x.n}</b></a>${x.k?`<span class="k">Para ${x.k}</span>`:''}${x.r?`<span class="r">Rinde ${x.r.toLowerCase()}</span>`:''}${x.med?`<span class="r">Medida ${x.med}</span>`:''}${precio(x)}<a class="wa" href="https://wa.me/524491705456?text=${txt}">Cotizar por WhatsApp</a></div></article>`}
+function pinta(){const nq=norm(q),nc=norm(compat);const L=P.filter(x=>(!fil||x.t===fil)&&(!marca||x.m===marca)&&(!nq||norm(x.n+x.m+x.p+x.k).includes(nq))&&(!nc||norm(x.k).includes(nc)));
+ const activos=[Boolean(fil),Boolean(marca),Boolean(q),Boolean(compat)].filter(Boolean).length;
+ $('#cuenta').textContent=`${L.length} ${L.length===1?'producto':'productos'}`;$('#filtrosActivos').textContent=activos?` · ${activos} ${activos===1?'filtro':'filtros'}`:'';$('#limpiarFiltros').hidden=activos===0;$('#verResultados').textContent=`Ver ${L.length} ${L.length===1?'producto':'productos'}`;
+ $('#tit').firstChild.textContent=q?`Resultados para «${q}» `:compat?`Compatibilidad · ${compat} `:marca?`${fil?CATS.find(([t])=>t===fil)?.[1]+' · ':''}${marca} `:fil?`${CATS.find(([t])=>t===fil)?.[1]} `:'Catálogo de productos ';
+ $('#grid').innerHTML=L.length?L.slice(0,vis).map(card).join(''):`<div class="vacio">No encontramos ese modelo. <a class="wa" href="https://wa.me/524491705456?text=${encodeURIComponent('Hola, busco '+q)}">Escríbenos por WhatsApp</a></div>`;
+ $('#mas').hidden=L.length<=vis;menu()}
+const filtros=$('#filtros'),toggleFiltros=$('#toggleFiltros'),panelFiltros=$('#panelFiltros');
+function cerrarFiltros(devolverFoco=true){filtros.classList.remove('abierto');document.body.classList.remove('filtros-abiertos');toggleFiltros.setAttribute('aria-expanded','false');$('#filtrosBackdrop').hidden=true;panelFiltros.removeAttribute('role');panelFiltros.removeAttribute('aria-modal');if(devolverFoco)toggleFiltros.focus()}
+function abrirFiltros(){filtros.classList.add('abierto');document.body.classList.add('filtros-abiertos');toggleFiltros.setAttribute('aria-expanded','true');$('#filtrosBackdrop').hidden=false;panelFiltros.setAttribute('role','dialog');panelFiltros.setAttribute('aria-modal','true');$('#cerrarFiltros').focus()}
+toggleFiltros.onclick=()=>filtros.classList.contains('abierto')?cerrarFiltros(false):abrirFiltros();
+$('#cerrarFiltros').onclick=()=>cerrarFiltros();
+$('#filtrosBackdrop').onclick=()=>cerrarFiltros();
+$('#limpiarFiltros').onclick=()=>{fil='';marca='';q='';compat='';$('#q').value='';$('#compatQ').value='';vis=24;pinta();if(filtros.classList.contains('abierto'))$('#menu button[data-t=""]').focus()};
+$('#verResultados').onclick=()=>cerrarFiltros();
+document.addEventListener('keydown',e=>{if(!filtros.classList.contains('abierto'))return;if(e.key==='Escape'){cerrarFiltros();return}if(e.key==='Tab'){const focusables=panelFiltros.querySelectorAll('button:not([disabled]),input:not([disabled])');const first=focusables[0],last=focusables[focusables.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-t],button[data-brand]');if(!b)return;
+ const categoria=b.hasAttribute('data-t');if(categoria){fil=b.dataset.t||'';marca=''}
+ else{marca=b.dataset.brand||''}
+ vis=24;pinta();if(filtros.classList.contains('abierto')){const selector=categoria?`#menu button[data-t="${CSS.escape(fil)}"]`:`#marcasFiltro button[data-brand="${CSS.escape(marca)}"]`;$(selector)?.focus()}});
 $('#mas').onclick=()=>{vis+=24;pinta()};
-$('#fb').onsubmit=e=>{e.preventDefault();q=$('#q').value.trim();fil={t:'',m:''};vis=24;pinta();$('#tit').scrollIntoView({behavior:'smooth'})};
+$('#fb').onsubmit=e=>{e.preventDefault();q=$('#q').value.trim();fil='';marca='';vis=24;pinta();$('#tit').scrollIntoView({behavior:'smooth'})};
 $('#q').oninput=e=>{q=e.target.value.trim();vis=24;pinta()};
-const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -40px'}):null;
-function observa(){document.querySelectorAll('.rv:not(.in)').forEach(el=>io?io.observe(el):el.classList.add('in'))}
-document.getElementById('propios').innerHTML=PROPIOS.map((x,i)=>card(x,i)).join('');
+$('#compatQ').oninput=e=>{compat=e.target.value.trim();vis=24;pinta()};
 const uq=new URLSearchParams(location.search).get('q');if(uq){q=uq;$('#q').value=uq}
-if(window.PRODUCTOS)pinta();else observa();
+$('#propios').innerHTML=PROPIOS.map(card).join('');pinta();
 </script>
 </body></html>
