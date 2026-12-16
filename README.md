@@ -20,6 +20,8 @@ python herramientas/build_sitio.py
 
 El generador utiliza la biblioteca estándar de Python. Lee `sitio/plantilla.html` y `sitio/productos.js`, y escribe `sitio/index.html`, fichas en `sitio/producto/`, `sitio/sitemap.xml` y `sitio/robots.txt`. Editar las fuentes, no solo los archivos generados. Los cuatro productos propios se definen en `PROPIOS` dentro del generador; los demás están en `productos.js`.
 
+El catálogo usa búsqueda fija en el encabezado y filtros laterales por categoría, marca y compatibilidad; en pantallas pequeñas, los filtros se abren en un panel. La portada destaca el envío gratis en Aguascalientes y la atención de lunes a domingo. También conserva los productos PERSA, la ayuda por WhatsApp para identificar cartuchos y las preguntas frecuentes.
+
 ## Mapa de archivos
 
 ```text

@@ -10,36 +10,86 @@
 <body>
 <a class="skip" href="#catalogo">Saltar al catálogo</a>
 <header><div class="w wrap"><a class="logo" href="./"><img src="img/logo.png" alt="PERSA Comercializadora" width="150" height="40"></a>
-<form class="buscar" id="fb" role="search"><input id="q" type="search" placeholder="Modelo o marca de impresora" aria-label="Buscar productos"><button>Buscar</button></form></div></header>
+<form class="buscar" id="fb" role="search"><input id="q" type="search" placeholder="Modelo o número de parte" aria-label="Buscar productos"><button>Buscar</button></form>
+<a class="hc wa" href="https://wa.me/524491705456?text=Hola%2C%20quiero%20hacer%20un%20pedido">WhatsApp</a></div></header>
 <main class="catalogo w wrap" id="catalogo">
-<h1><span id="tit">Catálogo de productos</span><small id="cuenta" aria-live="polite"></small></h1>
-<nav class="menu" aria-label="Filtrar por categoría"><div id="menu"></div></nav>
+<section class="catalogo-intro"><p class="eyebrow">Catálogo PERSA</p><h1>Encuentra el consumible para tu equipo</h1><p>Busca por modelo o filtra por categoría y marca.</p>
+<section class="servicios-destacados" aria-label="Envío y atención"><div class="servicio-dato"><strong>Envío gratis</strong><span>En la ciudad de Aguascalientes</span></div><div class="servicio-dato"><strong>Lunes a domingo</strong><span>Incluye fines de semana</span></div></section>
+</section>
+<div class="catalogo-layout">
+<aside class="filtros" id="filtros" aria-label="Filtros del catálogo">
+<button class="filtros-toggle" id="toggleFiltros" type="button" aria-expanded="false" aria-controls="panelFiltros">Filtros <span id="filtrosActivos"></span></button>
+<button class="filtros-backdrop" id="filtrosBackdrop" type="button" aria-label="Cerrar filtros" hidden></button>
+<div class="filtros-panel" id="panelFiltros">
+<div class="filtros-panel-head"><h2 id="filtrosTitulo">Filtrar productos</h2><button class="filtros-cerrar" id="cerrarFiltros" type="button">Cerrar</button></div>
+<section class="filtro-grupo"><h3>Categoría</h3><nav class="menu" aria-label="Filtrar por categoría"><div id="menu"></div></nav></section>
+<section class="filtro-grupo" id="grupoMarcas" hidden><h3>Marca</h3><div id="marcasFiltro"></div></section>
+<section class="filtro-grupo"><label for="compatQ">Compatibilidad con impresora</label><input id="compatQ" type="search" placeholder="Modelo de impresora"></section>
+<button class="limpiar-filtros" id="limpiarFiltros" type="button" hidden>Limpiar filtros</button>
+<button class="ver-resultados" id="verResultados" type="button">Ver productos</button>
+</div>
+</aside>
+<section class="catalogo-resultados" aria-label="Productos">
+<h2 id="tit">Catálogo de productos <small id="cuenta" aria-live="polite"></small></h2>
 <div class="grid" id="grid"></div>
 <button class="mas" id="mas" hidden>Ver más productos</button>
+</section>
+</div>
+<section class="banda"><div class="banda-interior"><h2>Productos PERSA</h2><p class="bajada">Tóner compatible con garantía de 30 días y rollos térmicos.</p>
+<div class="grid" id="propios"></div></div></section>
+<section class="emp"><div><h3>¿No sabes qué cartucho usa tu impresora?</h3><p>Mándanos una foto de la etiqueta del cartucho o del modelo de tu impresora y te decimos cuál es.</p></div><a class="wa" href="https://wa.me/524491705456?text=Hola%2C%20no%20s%C3%A9%20qu%C3%A9%20cartucho%20usa%20mi%20impresora">Enviar foto por WhatsApp</a></section>
+<section class="faq" id="preguntas"><h2>Preguntas frecuentes</h2>
+<details><summary>¿Dónde compro rollos térmicos por caja en Aguascalientes?</summary><p>PERSA Comercializadora surte cajas de 50 rollos térmicos 80x80 mm y paquetes de 100 rollos 57x40 mm a negocios de la ciudad de Aguascalientes. Se pide por WhatsApp al 449 170 5456 y el envío dentro de la ciudad es gratis.</p></details>
+<details><summary>¿Qué rollo usa mi terminal bancaria o mi impresora de tickets?</summary><p>Las terminales bancarias suelen usar rollo 57x40 mm y las impresoras de tickets o comanderas usan 80x80 mm. Si tienes duda, manda una foto de tu equipo por WhatsApp y te decimos cuál es.</p></details>
+<details><summary>¿Entregan rollos y tóner a domicilio en Aguascalientes?</summary><p>Sí, entregamos a domicilio en la ciudad de Aguascalientes. Escríbenos por WhatsApp para confirmar cobertura y condiciones.</p></details>
+<details><summary>¿Dan factura?</summary><p>Sí, emitimos factura CFDI. Al hacer tu pedido compártenos tu constancia de situación fiscal.</p></details>
+<details><summary>¿Venden tóner compatible para oficinas?</summary><p>Sí, tóner compatible para impresoras HP y Brother con garantía de 30 días, además de tóner y tinta originales bajo pedido.</p></details>
+<details><summary>¿Cómo hago un pedido?</summary><p>Escríbenos por WhatsApp al 449 170 5456 con el producto y la cantidad, y te confirmamos precio y entrega.</p></details></section>
 </main>
 <footer><div class="w wrap">PERSA Comercializadora · Aguascalientes, Ags. · WhatsApp (449) 170 5456 · <a href="aviso-de-privacidad.html">Aviso de privacidad</a><br>Las marcas mencionadas pertenecen a sus respectivos dueños. Los productos compatibles no son fabricados por esas marcas.</div></footer>
+<a class="flota wa" href="https://wa.me/524491705456?text=Hola%2C%20quiero%20hacer%20un%20pedido">WhatsApp</a>
 <script src="productos.js"></script>
 <script>
 const PROPIOS=__PROPIOS__;
 const P=(window.PRODUCTOS||[]).concat(PROPIOS), $=s=>document.querySelector(s);
 const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[\s\-#]/g,'');
-let fil='',q='',vis=24;
+let fil='',marca='',q='',compat='',vis=24;
 const CATS=[['','Todo'],['toner','Tóner'],['tinta','Tinta'],['rollo','Rollos térmicos']];
-function menu(){$('#menu').innerHTML=CATS.map(([t,l])=>`<button type="button" data-t="${t}" class="${fil===t?'on':''}" aria-pressed="${fil===t}">${l}</button>`).join('')}
+function menu(){
+ $('#menu').innerHTML=CATS.map(([t,l])=>{const n=P.filter(x=>!t||x.t===t).length;return `<button type="button" data-t="${t}" class="${fil===t?'on':''}" aria-pressed="${fil===t}"><span>${l}</span><small>${n}</small></button>`}).join('');
+ const brands=[...new Set(P.filter(x=>(!fil||x.t===fil)&&x.m).map(x=>x.m))].sort();
+ $('#grupoMarcas').hidden=brands.length===0;
+ $('#marcasFiltro').innerHTML=brands.length?`<button type="button" data-brand="" class="${marca===''?'on':''}" aria-pressed="${marca==='' }"><span>Todas</span><small>${P.filter(x=>!fil||x.t===fil).length}</small></button>${brands.map(b=>{const n=P.filter(x=>(!fil||x.t===fil)&&x.m===b).length;return `<button type="button" data-brand="${b}" class="${marca===b?'on':''}" aria-pressed="${marca===b}"><span>${b}</span><small>${n}</small></button>`}).join('')}`:'';
+}
 function precio(x){return typeof x.precio==='number'&&Number.isFinite(x.precio)&&x.precio>0?`<strong class="precio">${new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(x.precio)}</strong>`:''}
 function card(x){const txt=encodeURIComponent(`Hola, me interesa ${x.n}${x.p?' ('+x.p+')':''}. ¿Qué precio tiene?`);
  const imagen=x.f?`<img src="${x.f}" alt="${x.n}" loading="lazy" width="300" height="300">`:`<span class="medida">${x.med||''}</span>`;
- const etiqueta=x.tag||(x.propio&&x.t==='toner'?'Compatible PERSA':CATS.find(([t])=>t===x.t)?.[1]||'Producto');
+ const etiqueta=x.tag||(x.propio&&x.t==='toner'?'Compatible · garantía 30 días':CATS.find(([t])=>t===x.t)?.[1]||'Producto');
  return `<article class="p"><a class="f" href="producto/${x.s}.html">${imagen}</a><div class="d"><span class="tag ${x.propio&&x.t==='toner'?'persa':''}">${etiqueta}</span><a href="producto/${x.s}.html"><b>${x.n}</b></a>${x.k?`<span class="k">Para ${x.k}</span>`:''}${x.r?`<span class="r">Rinde ${x.r.toLowerCase()}</span>`:''}${x.med?`<span class="r">Medida ${x.med}</span>`:''}${precio(x)}<a class="wa" href="https://wa.me/524491705456?text=${txt}">Cotizar por WhatsApp</a></div></article>`}
-function pinta(){const nq=norm(q);const L=P.filter(x=>(!fil||x.t===fil)&&(!nq||norm(x.n+x.m+x.p+x.k).includes(nq)));
- $('#cuenta').textContent=`${L.length} ${L.length===1?'producto':'productos'}`;$('#tit').textContent=q?`Resultados para «${q}»`:'Catálogo de productos';
+function pinta(){const nq=norm(q),nc=norm(compat);const L=P.filter(x=>(!fil||x.t===fil)&&(!marca||x.m===marca)&&(!nq||norm(x.n+x.m+x.p+x.k).includes(nq))&&(!nc||norm(x.k).includes(nc)));
+ const activos=[Boolean(fil),Boolean(marca),Boolean(q),Boolean(compat)].filter(Boolean).length;
+ $('#cuenta').textContent=`${L.length} ${L.length===1?'producto':'productos'}`;$('#filtrosActivos').textContent=activos?` · ${activos} ${activos===1?'filtro':'filtros'}`:'';$('#limpiarFiltros').hidden=activos===0;$('#verResultados').textContent=`Ver ${L.length} ${L.length===1?'producto':'productos'}`;
+ $('#tit').firstChild.textContent=q?`Resultados para «${q}» `:compat?`Compatibilidad · ${compat} `:marca?`${fil?CATS.find(([t])=>t===fil)?.[1]+' · ':''}${marca} `:fil?`${CATS.find(([t])=>t===fil)?.[1]} `:'Catálogo de productos ';
  $('#grid').innerHTML=L.length?L.slice(0,vis).map(card).join(''):`<div class="vacio">No encontramos ese modelo. <a class="wa" href="https://wa.me/524491705456?text=${encodeURIComponent('Hola, busco '+q)}">Escríbenos por WhatsApp</a></div>`;
  $('#mas').hidden=L.length<=vis;menu()}
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;fil=b.dataset.t||'';vis=24;pinta()});
+const filtros=$('#filtros'),toggleFiltros=$('#toggleFiltros'),panelFiltros=$('#panelFiltros');
+function cerrarFiltros(devolverFoco=true){filtros.classList.remove('abierto');document.body.classList.remove('filtros-abiertos');toggleFiltros.setAttribute('aria-expanded','false');$('#filtrosBackdrop').hidden=true;panelFiltros.removeAttribute('role');panelFiltros.removeAttribute('aria-modal');if(devolverFoco)toggleFiltros.focus()}
+function abrirFiltros(){filtros.classList.add('abierto');document.body.classList.add('filtros-abiertos');toggleFiltros.setAttribute('aria-expanded','true');$('#filtrosBackdrop').hidden=false;panelFiltros.setAttribute('role','dialog');panelFiltros.setAttribute('aria-modal','true');$('#cerrarFiltros').focus()}
+toggleFiltros.onclick=()=>filtros.classList.contains('abierto')?cerrarFiltros(false):abrirFiltros();
+$('#cerrarFiltros').onclick=()=>cerrarFiltros();
+$('#filtrosBackdrop').onclick=()=>cerrarFiltros();
+$('#limpiarFiltros').onclick=()=>{fil='';marca='';q='';compat='';$('#q').value='';$('#compatQ').value='';vis=24;pinta();if(filtros.classList.contains('abierto'))$('#menu button[data-t=""]').focus()};
+$('#verResultados').onclick=()=>cerrarFiltros();
+document.addEventListener('keydown',e=>{if(!filtros.classList.contains('abierto'))return;if(e.key==='Escape'){cerrarFiltros();return}if(e.key==='Tab'){const focusables=panelFiltros.querySelectorAll('button:not([disabled]),input:not([disabled])');const first=focusables[0],last=focusables[focusables.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-t],button[data-brand]');if(!b)return;
+ const categoria=b.hasAttribute('data-t');if(categoria){fil=b.dataset.t||'';marca=''}
+ else{marca=b.dataset.brand||''}
+ vis=24;pinta();if(filtros.classList.contains('abierto')){const selector=categoria?`#menu button[data-t="${CSS.escape(fil)}"]`:`#marcasFiltro button[data-brand="${CSS.escape(marca)}"]`;$(selector)?.focus()}});
 $('#mas').onclick=()=>{vis+=24;pinta()};
-$('#fb').onsubmit=e=>{e.preventDefault();q=$('#q').value.trim();fil='';vis=24;pinta();$('#catalogo').scrollIntoView({behavior:'smooth'})};
+$('#fb').onsubmit=e=>{e.preventDefault();q=$('#q').value.trim();fil='';marca='';vis=24;pinta();$('#tit').scrollIntoView({behavior:'smooth'})};
 $('#q').oninput=e=>{q=e.target.value.trim();vis=24;pinta()};
+$('#compatQ').oninput=e=>{compat=e.target.value.trim();vis=24;pinta()};
 const uq=new URLSearchParams(location.search).get('q');if(uq){q=uq;$('#q').value=uq}
-menu();pinta();
+$('#propios').innerHTML=PROPIOS.map(card).join('');pinta();
 </script>
 </body></html>
