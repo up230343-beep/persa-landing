@@ -28,7 +28,7 @@
 
 - Verificar derechos de imágenes y tipografía, vigencia, stock, compatibilidad y condiciones comerciales antes de publicar.
 - No exponer proveedores, costos, datos de clientes, credenciales ni archivos privados.
-- `persa.mx` es un dominio previsto dentro de `DOM`, no una confirmación de propiedad.
+- El dominio en `DOM` es `persacomercializadora.com`.
 - El aviso de privacidad es un borrador.
 - No publicar ni cambiar DNS, dominio, cuentas, precios o existencias sin instrucción y datos verificables.
 - Evitar promesas, cifras o existencias no verificadas.

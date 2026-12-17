@@ -2,7 +2,7 @@
 sitemap.xml y robots.txt. Uso: python herramientas/build_sitio.py   (DOMINIO abajo)"""
 import json, re, html, math, unicodedata
 from pathlib import Path
-DOM = "https://persa.mx"
+DOM = "https://persacomercializadora.com"
 S = Path(__file__).resolve().parent.parent / "sitio"
 WA = "https://wa.me/524491705456?text="
 src = (S / "productos.js").read_text(encoding="utf-8"); P = json.loads(src[src.index("=") + 1:].rstrip(";\n"))

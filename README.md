@@ -26,7 +26,7 @@ El catálogo usa búsqueda fija en el encabezado y filtros laterales por categor
 
 El workflow `.github/workflows/pages.yml` reconstruye el sitio con Python y publica únicamente `sitio/` al hacer push a `main`. También se puede iniciar manualmente desde la pestaña Actions. En Settings → Pages, selecciona GitHub Actions como fuente de publicación.
 
-Antes de publicar, ajusta `DOM` en `herramientas/build_sitio.py` a la URL elegida; actualmente está configurado como `https://persa.mx`, que es un dominio previsto y no confirmado. La rama `feature/new-site` no se publica automáticamente; integra los cambios a `main` para iniciar el despliegue.
+`DOM` en `herramientas/build_sitio.py` está configurado como `https://persacomercializadora.com`, el dominio del sitio. La rama `feature/new-site` no se publica automáticamente; integra los cambios a `main` para iniciar el despliegue.
 
 ## Mapa de archivos
 
@@ -61,7 +61,7 @@ El catálogo omite el precio si no hay un importe verificado. Para mostrarlo, ag
 
 El sitio sigue siendo estático y no tiene inicio de sesión ni edición compartida; cada cambio requiere actualizar las fuentes y reconstruirlo.
 
-El generador contiene `https://persa.mx` para canonical, sitemap y datos estructurados. Es un valor previsto, no prueba de que el dominio esté comprado o el sitio publicado. Cambiarlo si se elige otro dominio. Revisar el aviso de privacidad con el asesor correspondiente antes de publicarlo. No subir credenciales, listas internas de proveedores, datos de clientes ni archivos de uso privado.
+El generador usa `https://persacomercializadora.com` para canonical, sitemap y datos estructurados. Revisar el aviso de privacidad con el asesor correspondiente antes de publicarlo. No subir credenciales, listas internas de proveedores, datos de clientes ni archivos de uso privado.
 
 La documentación histórica y los materiales de trabajo de PERSA viven en el proyecto local `C:\PERSA`; este repositorio contiene únicamente el sitio y lo necesario para reconstruirlo.
 
