@@ -2,6 +2,41 @@
 sitemap.xml y robots.txt. Uso: python herramientas/build_sitio.py   (DOMINIO abajo)"""
 import json, re, html, math, unicodedata
 from pathlib import Path
+from datetime import date
+import xml.etree.ElementTree as ET
+
+GA4_ID = ""
+GOOGLE_VERIFICATION = ""
+BING_VERIFICATION = ""
+INDEXNOW_KEY = ""
+
+def integraciones():
+    tags = [f'<meta name="{name}" content="{html.escape(value)}">'
+            for name, value in (("google-site-verification", GOOGLE_VERIFICATION),
+                                ("msvalidate.01", BING_VERIFICATION)) if value]
+    if GA4_ID:
+        if not re.fullmatch(r"G-[A-Z0-9]+", GA4_ID):
+            raise ValueError("Revisa el ID de GA4")
+        tags.append(f"""<script async src="https://www.googletagmanager.com/gtag/js?id={GA4_ID}"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){{dataLayer.push(arguments);}}
+gtag('js', new Date());
+gtag('config', '{GA4_ID}', {{allow_google_signals:false, allow_ad_personalization_signals:false}});
+document.addEventListener('click', event => {{
+  if (event.target.closest('a[href^="https://wa.me/"]')) gtag('event', 'whatsapp_click');
+}});
+</script>""")
+    return "\n".join(tags)
+
+def canonical(url):
+    return (f'<link rel="canonical" href="{url}">\n'
+            f'<link rel="alternate" hreflang="es-MX" href="{url}">')
+
+def schema(data):
+    payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+    return f'<script type="application/ld+json">{payload}</script>'
+
 DOM = "https://persacomercializadora.com"
 S = Path(__file__).resolve().parent.parent / "sitio"
 WA = "https://wa.me/524491705456?text="
@@ -44,19 +79,50 @@ NEG = {"@context": "https://schema.org", "@type": "LocalBusiness", "@id": DOM + 
        "address": {"@type": "PostalAddress", "addressLocality": "Aguascalientes", "addressRegion": "Ags.", "addressCountry": "MX"},
        "description": "Catálogo de tóner, tinta y rollos térmicos en Aguascalientes."}
 (S / "productos.js").write_text("window.PRODUCTOS=" + json.dumps(P, ensure_ascii=False) + ";", encoding="utf-8")
+# Conservar la fecha anterior cuando el HTML no cambió, incluso en un checkout nuevo.
+mapa = S / "sitemap.xml"
+fechas = {}
+if mapa.exists():
+    for entry in ET.parse(mapa).getroot():
+        fechas[entry.findtext("{*}loc")] = entry.findtext("{*}lastmod")
+
+def pagina(ruta, contenido, url):
+    archivo = S / ruta
+    if not archivo.exists() or archivo.read_text(encoding="utf-8") != contenido:
+        archivo.write_text(contenido, encoding="utf-8")
+        fechas[url] = date.today().isoformat()
+
+# TODO confirmar URL oficiales y horarios antes de agregar sameAs y openingHours.
 # ---------- index ----------
 h = (S / "plantilla.html").read_text(encoding="utf-8")
-h = re.sub(r"<title>.*?</title>", "<title>Tóner, tinta y rollos térmicos en Aguascalientes | PERSA</title>", h)
+h = h.replace("</head>", integraciones() + "</head>")
+h = h.replace("__ENLACES__", "".join(
+    f'<li><a href="producto/{x["s"]}.html">{e(x["n"])}</a></li>' for x in TODOS))
 h = h.replace("const PROPIOS=__PROPIOS__;", "const PROPIOS=" + json.dumps(PROPIOS, ensure_ascii=False) + ";")
-h = h.replace('<link rel="icon"', f'<link rel="canonical" href="{DOM}/">\n<meta property="og:type" content="website"><meta property="og:title" content="Tóner, tinta y rollos térmicos en Aguascalientes | PERSA"><meta property="og:description" content="Catálogo de consumibles. Encuentra productos por marca o modelo y cotiza por WhatsApp."><meta property="og:image" content="{DOM}/img/portada.jpg"><meta property="og:locale" content="es_MX">\n<script type="application/ld+json">{json.dumps(NEG, ensure_ascii=False)}</script>\n<link rel="icon"', 1)
+h = h.replace('<link rel="icon"', f'<link rel="canonical" href="{DOM}/">\n<meta property="og:type" content="website"><meta property="og:title" content="PERSA Comercializadora · Tóner, tinta y rollos térmicos en Aguascalientes"><meta property="og:description" content="Catálogo de consumibles. Encuentra productos por marca o modelo y cotiza por WhatsApp."><meta property="og:image" content="{DOM}/img/portada.jpg"><meta property="og:locale" content="es_MX">\n<script type="application/ld+json">{json.dumps(NEG, ensure_ascii=False)}</script>\n<link rel="icon"', 1)
 h = h.replace('<div class="grid" id="propios"></div>', '<div class="grid" id="propios">' + "".join(card(x) for x in PROPIOS) + "</div>")
 h = h.replace('<div class="grid" id="grid"></div>', '<div class="grid" id="grid">' + "".join(card(x) for x in TODOS[:24]) + "</div>")
 lista = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{DOM}/producto/{x['s']}.html", "name": x["n"]} for i, x in enumerate(TODOS)]}
 h = h.replace("</body>", f'<script type="application/ld+json">{json.dumps(lista, ensure_ascii=False)}</script>\n</body>')
-(S / "index.html").write_text(h, encoding="utf-8")
+# Las preguntas se extraen del texto visible para mantener una sola fuente.
+faq = h.split('id="preguntas">', 1)[1].split("</section>", 1)[0]
+pares = re.findall(r"<summary>(.*?)</summary>\s*<p>(.*?)</p>", faq, re.S)
+if not pares or len(pares) != faq.count("<details"):
+    raise ValueError("Revisar el formato de las preguntas frecuentes")
+
+def texto(fragmento):
+    return html.unescape(re.sub(r"<[^>]+>", "", fragmento)).strip()
+
+preguntas = {"@context": "https://schema.org", "@type": "FAQPage",
+             "mainEntity": [{"@type": "Question", "name": texto(q),
+                             "acceptedAnswer": {"@type": "Answer", "text": texto(a)}}
+                            for q, a in pares]}
+h = h.replace("</body>", schema(preguntas) + "</body>")
+h = h.replace(f'<link rel="canonical" href="{DOM}/">', canonical(DOM + "/"))
+pagina("index.html", h, DOM + "/")
 # ---------- fichas ----------
 head = h[:h.index("<main")]
-head = re.sub(r'<link rel="canonical"[^>]*>', "", head); head = re.sub(r"<meta property=.*?\n", "", head); head = re.sub(r'<script type="application/ld\+json">.*?</script>\n', "", head, flags=re.S)
+head = re.sub(r'<link rel="(?:canonical|alternate)"[^>]*>', "", head); head = re.sub(r"<meta property=.*?\n", "", head); head = re.sub(r'<script type="application/ld\+json">.*?</script>\n', "", head, flags=re.S)
 head = head.replace('href="estilos.css"', 'href="../estilos.css"').replace('src="img/', 'src="../img/').replace('href="img/', 'href="../img/').replace('href="./"', 'href="../"').replace('href="aviso', 'href="../aviso')
 head = re.sub(r'<nav class="menu".*?</nav>', "", head, flags=re.S)
 head = re.sub(r'<nav class="subnav".*?</nav>', "", head, flags=re.S)
@@ -66,28 +132,85 @@ pie = h[h.index("<footer"):h.index("<script src=")].replace('href="aviso', 'href
 (S / "producto").mkdir(exist_ok=True)
 CSSF = ".ficha{display:grid;gap:24px;background:#fff;border-radius:16px;padding:20px;margin:24px 0;border:1px solid var(--linea)}.ficha img{width:100%;max-width:460px;margin:auto;aspect-ratio:1;object-fit:contain}.ficha h1{font:700 30px/1.1 Figtree,system-ui,sans-serif;margin:8px 0 12px}.ficha dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:16px 0}.ficha dt{color:var(--gris)}.ficha dd{margin:0}.ficha .btn{margin-top:8px}.migas{font-size:15px;color:var(--gris);margin-top:18px}.migas a{text-decoration:underline}@media(min-width:900px){.ficha{grid-template-columns:1fr 1fr;padding:36px}}"
 for x in TODOS:
-    tit = f"{x['n']} en Aguascalientes | PERSA"
+    tit = f"{x['n']} en Aguascalientes | PERSA Comercializadora"
     comp = ", ".join(x["k"].split(", ")[:3]) if x["k"] else ""
     desc = f"{x['n']}" + (f", compatible con {comp}" if comp else "") + ". Consulta detalles y cotiza por WhatsApp."
     if len(desc) > 158: desc = f"{x['n']}. Consulta detalles y cotiza por WhatsApp."
     prod = {"@context": "https://schema.org", "@type": "Product", "name": x["n"], "image": f"{DOM}/{x['f']}", "description": desc,
             **({"brand": {"@type": "Brand", "name": x["m"]}} if x["m"] and not x.get("propio") else {}), **({"mpn": x["p"]} if x["p"] else {}),
             **({"offers": {"@type": "Offer", "price": valor_precio(x), "priceCurrency": "MXN"}} if valor_precio(x) is not None else {})}
+    url = f"{DOM}/producto/{x['s']}.html"
+    prod["url"] = url
+    if not x.get("f"):
+        prod.pop("image", None)
+    migas = {"@context": "https://schema.org", "@type": "BreadcrumbList",
+             "itemListElement": [
+                 {"@type": "ListItem", "position": 1, "name": "Catálogo", "item": DOM + "/"},
+                 {"@type": "ListItem", "position": 2, "name": x["n"], "item": url}]}
     marca = "Compatible PERSA" if x.get("propio") and x["t"] == "toner" else x["m"]
     dl = "".join(f"<dt>{a}</dt><dd>{e(b)}</dd>" for a, b in [("Marca", marca), ("Número de parte", x["p"]), ("Color", x.get("c", "")), ("Rendimiento", x["r"]), ("Medida", x.get("med", "")), ("Compatible con", x["k"])] if b)
     monto = f'<p class="precio">{precio(x)}</p>' if precio(x) else ""
     imagen = f'<img src="../{x["f"]}" alt="{e(x["n"])}" width="460" height="460">' if x.get("f") else f'<div class="medida grande">{e(x["med"])}</div>'
-    body = (f'<main class="w wrap" id="catalogo"><nav class="migas"><a href="../">Catálogo</a> › {TN.get(x["t"], "")}</nav>'
+    body = (f'<main class="w wrap" id="catalogo"><nav class="migas"><a href="../">Catálogo</a> › {e(x["n"])}</nav>'
             f'<section class="ficha">{imagen}<div><span class="tag {"persa" if x.get("propio") and x["t"] == "toner" else ""}">{e(x.get("tag") or ("Compatible PERSA" if x.get("propio") and x["t"] == "toner" else TN.get(x["t"], "Producto")))}</span>'
             f'<h1>{e(x["n"])}</h1>{monto}<dl>{dl}</dl>'
             f'<a class="btn wa" href="{wa(x)}">Cotizar por WhatsApp</a></div></section></main>')
     hh = re.sub(r"<title>.*?</title>", f"<title>{e(tit)}</title>", head)
     hh = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{e(desc[:158])}">', hh)
-    hh = hh.replace('<link rel="icon"', f'<link rel="canonical" href="{DOM}/producto/{x["s"]}.html">\n<script type="application/ld+json">{json.dumps(prod, ensure_ascii=False)}</script>\n<style>{CSSF}</style>\n<link rel="icon"', 1)
-    hh = hh.replace('<html lang="es" class="js">', '<html lang="es">')
-    (S / "producto" / f"{x['s']}.html").write_text(hh + body + pie + "</body></html>", encoding="utf-8")
+    hh = hh.replace('<link rel="icon"', f'{canonical(url)}\n{schema(prod)}\n{schema(migas)}\n<style>{CSSF}</style>\n<link rel="icon"', 1)
+    pagina(f"producto/{x['s']}.html", hh + body + pie + "</body></html>", url)
+
 # ---------- sitemap y robots ----------
 urls = [DOM + "/"] + [f"{DOM}/producto/{x['s']}.html" for x in TODOS]
-(S / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
-(S / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {DOM}/sitemap.xml\n", encoding="utf-8")
+def lastmod(url):
+    return f"<lastmod>{fechas[url]}</lastmod>" if fechas.get(url) else ""
+
+mapa.write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc>{lastmod(u)}</url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
+bots = ["OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-SearchBot",
+        "Claude-User", "Googlebot", "Bingbot", "*"]
+robots = "".join(f"User-agent: {bot}\nAllow: /\n\n" for bot in bots)
+(S / "robots.txt").write_text(robots + f"Sitemap: {DOM}/sitemap.xml\n", encoding="utf-8")
 print("productos", len(TODOS), "fichas", len(list((S / "producto").glob("*.html"))))
+
+(S / "404.html").write_text("""<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Página no encontrada | PERSA Comercializadora</title>
+<link rel="stylesheet" href="/estilos.css"></head>
+<body><main class="w wrap"><section class="catalogo-intro">
+<p class="eyebrow">PERSA Comercializadora · 404</p>
+<h1>No encontramos esta página</h1>
+<p>Busca tu consumible en el catálogo o mándanos el modelo por WhatsApp.</p>
+<p><a class="btn" href="/">Volver al catálogo</a></p>
+<p><a class="wa" href="https://wa.me/524491705456">Cotizar por WhatsApp</a></p>
+</section></main></body></html>
+""", encoding="utf-8")
+
+llms = f"""# PERSA Comercializadora
+
+> Proveedor de consumibles de impresión para negocios y oficinas en la ciudad de Aguascalientes, Ags., México. Sin local · venta por WhatsApp y entrega en el negocio de lunes a domingo.
+
+- Productos · rollos térmicos 80x80 mm (caja de 50 y paquetes) y 57x40 mm (paquetes de 10 y de 100), tóner compatible HP y Brother con garantía de 30 días, tóner y tinta originales bajo pedido.
+- Clientes · restaurantes, bares, tiendas, gasolineras, oficinas y despachos.
+- Zona · ciudad de Aguascalientes, envío gratis dentro de la ciudad.
+- Factura · CFDI.
+- Facebook · Persa Comercializadora · Instagram · @persa.comercializadora
+
+## Páginas
+- [WhatsApp +52 449 170 5456](https://wa.me/524491705456)
+- [Catálogo de consumibles]({DOM}/)
+- [Preguntas frecuentes]({DOM}/#preguntas)
+"""
+for x in PROPIOS:
+    llms += f"- [{x['n']}]({DOM}/producto/{x['s']}.html)\n"
+(S / "llms.txt").write_text(llms, encoding="utf-8")
+
+# La clave de IndexNow es pública. Nunca sobrescribir otro archivo de verificación.
+if INDEXNOW_KEY:
+    if not re.fullmatch(r"[a-zA-Z0-9-]{8,128}", INDEXNOW_KEY):
+        raise ValueError("Clave IndexNow inválida")
+    keyfile = S / f"{INDEXNOW_KEY}.txt"
+    if keyfile.exists() and keyfile.read_text(encoding="utf-8").strip() != INDEXNOW_KEY:
+        raise FileExistsError(keyfile)
+    keyfile.write_text(INDEXNOW_KEY, encoding="utf-8")
