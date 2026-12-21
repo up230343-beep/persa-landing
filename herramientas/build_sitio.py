@@ -6,6 +6,8 @@ from datetime import date
 import xml.etree.ElementTree as ET
 
 GA4_ID = ""
+# Contenedor de Google Tag Manager que dio Juan el 21-dic. GA4 se configura dentro del contenedor.
+GTM_ID = "GTM-K8XGWTW5"
 GOOGLE_VERIFICATION = ""
 BING_VERIFICATION = ""
 INDEXNOW_KEY = ""
@@ -14,6 +16,15 @@ def integraciones():
     tags = [f'<meta name="{name}" content="{html.escape(value)}">'
             for name, value in (("google-site-verification", GOOGLE_VERIFICATION),
                                 ("msvalidate.01", BING_VERIFICATION)) if value]
+    if GTM_ID:
+        if not re.fullmatch(r"GTM-[A-Z0-9]+", GTM_ID):
+            raise ValueError("Revisa el ID de Tag Manager")
+        tags.append(f"""<script async src="https://www.googletagmanager.com/gtm.js?id={GTM_ID}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+</script>""")
     if GA4_ID:
         if not re.fullmatch(r"G-[A-Z0-9]+", GA4_ID):
             raise ValueError("Revisa el ID de GA4")
