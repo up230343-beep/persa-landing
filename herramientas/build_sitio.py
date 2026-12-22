@@ -3,6 +3,7 @@ sitemap.xml y robots.txt. Uso: python herramientas/build_sitio.py   (DOMINIO aba
 import json, re, html, math, unicodedata
 from pathlib import Path
 from datetime import date
+from urllib.parse import quote
 import xml.etree.ElementTree as ET
 
 GA4_ID = ""
@@ -80,7 +81,7 @@ def card(x, pre=""):
     k = f'<span class="k">Para {e(kk)}</span>' if x["k"] else '<span class="k">Pregúntanos si le queda a tu equipo</span>'
     r = f'<span class="r">Rinde {e(x["r"].lower())}</span>' if x["r"] else ""
     medida = f'<span class="r">Medida {e(x["med"])}</span>' if x.get("med") else ""
-    vis = f'<img src="{pre}{x["f"]}" alt="{e(x["n"])}" loading="lazy" width="300" height="300">' if x.get("f") else f'<span class="medida">{e(x["med"])}</span>'
+    vis = f'<img src="{pre}{x["f"]}" alt="{e(x.get("alt", x["n"]))}" loading="lazy" width="300" height="300">' if x.get("f") else f'<span class="medida">{e(x["med"])}</span>'
     monto = f'<strong class="precio">{precio(x)}</strong>' if precio(x) else ""
     return (f'<article class="p"><a class="f" href="{pre}producto/{x["s"]}.html">{vis}</a>'
             f'<div class="d"><span class="tag {"persa" if x.get("propio") and x["t"] == "toner" else ""}">{e(tag)}</span><a href="{pre}producto/{x["s"]}.html"><b>{e(x["n"])}</b></a>{k}{r}{medida}{monto}'
@@ -88,7 +89,8 @@ def card(x, pre=""):
 NEG = {"@context": "https://schema.org", "@type": "LocalBusiness", "@id": DOM + "/#negocio", "name": "PERSA Comercializadora", "url": DOM + "/",
        "telephone": "+52 449 170 5456", "image": DOM + "/img/logo.png", "areaServed": {"@type": "City", "name": "Aguascalientes"},
        "address": {"@type": "PostalAddress", "addressLocality": "Aguascalientes", "addressRegion": "Ags.", "addressCountry": "MX"},
-       "description": "Catálogo de tóner, tinta y rollos térmicos en Aguascalientes."}
+       "description": "Catálogo de tóner, tinta y rollos térmicos en Aguascalientes.",
+       "sameAs": ["https://www.instagram.com/persa.comercializadora/"]}
 (S / "productos.js").write_text("window.PRODUCTOS=" + json.dumps(P, ensure_ascii=False) + ";", encoding="utf-8")
 # Conservar la fecha anterior cuando el HTML no cambió, incluso en un checkout nuevo.
 mapa = S / "sitemap.xml"
@@ -142,6 +144,9 @@ head = head.replace('<form class="buscar" id="fb" role="search">', '<form class=
 pie = h[h.index("<footer"):h.index("<script src=")].replace('href="aviso', 'href="../aviso')
 (S / "producto").mkdir(exist_ok=True)
 CSSF = ".ficha{display:grid;gap:24px;background:#fff;border-radius:16px;padding:20px;margin:24px 0;border:1px solid var(--linea)}.ficha img{width:100%;max-width:460px;margin:auto;aspect-ratio:1;object-fit:contain}.ficha h1{font:700 30px/1.1 Figtree,system-ui,sans-serif;margin:8px 0 12px}.ficha dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:16px 0}.ficha dt{color:var(--gris)}.ficha dd{margin:0}.ficha .btn{margin-top:8px}.migas{font-size:15px;color:var(--gris);margin-top:18px}.migas a{text-decoration:underline}@media(min-width:900px){.ficha{grid-template-columns:1fr 1fr;padding:36px}}"
+GUIA = "rollos-termicos-aguascalientes.html"
+url_guia = f"{DOM}/{GUIA}"
+titulo_guia = "Rollos térmicos en Aguascalientes"
 for x in TODOS:
     tit = f"{x['n']} en Aguascalientes | PERSA Comercializadora"
     comp = ", ".join(x["k"].split(", ")[:3]) if x["k"] else ""
@@ -166,13 +171,88 @@ for x in TODOS:
             f'<section class="ficha">{imagen}<div><span class="tag {"persa" if x.get("propio") and x["t"] == "toner" else ""}">{e(x.get("tag") or ("Compatible PERSA" if x.get("propio") and x["t"] == "toner" else TN.get(x["t"], "Producto")))}</span>'
             f'<h1>{e(x["n"])}</h1>{monto}<dl>{dl}</dl>'
             f'<a class="btn wa" href="{wa(x)}">Cotizar por WhatsApp</a></div></section></main>')
+    if x["t"] == "rollo":
+        enlace = f'<p class="migas"><a href="../{GUIA}">Cómo elegir entre rollos de 57x40 y 80x80 mm</a></p>'
+        body = body.replace("</div></section>", enlace + "</div></section>")
     hh = re.sub(r"<title>.*?</title>", f"<title>{e(tit)}</title>", head)
     hh = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{e(desc[:158])}">', hh)
     hh = hh.replace('<link rel="icon"', f'{canonical(url)}\n{schema(prod)}\n{schema(migas)}\n<style>{CSSF}</style>\n<link rel="icon"', 1)
     pagina(f"producto/{x['s']}.html", hh + body + pie + "</body></html>", url)
 
+# ---------- guía de rollos ----------
+# Precios con IVA de la imagen de precios (06-dic, cobrados igual el 21-dic). Sin availability para no prometer existencias.
+PRECIOS_ROLLOS = [("80x80", "Caja de 50 rollos", "1399"), ("80x80", "Paquete de 10 rollos", "299"),
+                  ("57x40", "100 rollos", "749"), ("57x40", "Paquete de 10 rollos", "89")]
+tabla_precios = "".join(f"<tr><td>{m} mm</td><td>{e(pres)}</td><td>${int(v):,}</td></tr>" for m, pres, v in PRECIOS_ROLLOS)
+productos_guia = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
+    {"@type": "ListItem", "position": i + 1, "item": {
+        "@type": "Product", "name": f"Rollo térmico {m} mm · {pres.lower()}", "category": "Rollos térmicos",
+        "image": f"{DOM}/img/rollo-{m}.jpg",
+        "offers": {"@type": "Offer", "price": v, "priceCurrency": "MXN", "url": url_guia,
+                   "seller": {"@id": DOM + "/#negocio"}}}}
+    for i, (m, pres, v) in enumerate(PRECIOS_ROLLOS)]}
+pagina_guia = {"@context": "https://schema.org", "@type": "WebPage", "name": titulo_guia, "url": url_guia,
+               "inLanguage": "es-MX", "dateModified": "2026-12-22", "about": {"@id": DOM + "/#negocio"}}
+
+# Juan 21-dic · en las tarjetas van las mismas fotos de las fichas, no fotos nuevas
+tarjetas = [card(rollo) for rollo in PROPIOS if rollo["t"] == "rollo"]
+
+faq_rollos = [
+    ("¿Cómo mido un rollo si ya no tengo la etiqueta?",
+     "Mide el ancho del papel de un borde al otro. Para conocer el diámetro exterior, mide de lado a lado por el centro de un rollo nuevo. Si el rollo ya está usado, consulta el diámetro máximo en el manual del equipo."),
+    ("¿Todos los rollos de 57 mm caben en mi terminal?",
+     "No siempre. Aunque el ancho coincida, el rollo puede ser demasiado grande para el compartimento. Para usar uno de 57x40 mm, revisa que tu terminal admita 40 mm de diámetro exterior."),
+    ("¿Entregan rollos los domingos?",
+     "Sí, entregamos a domicilio de lunes a domingo en la ciudad de Aguascalientes. Por WhatsApp acordamos la entrega contigo."),
+    ("¿Puedo pedir factura por mis rollos?",
+     "Sí, emitimos factura CFDI. Solicítala por WhatsApp al hacer tu pedido."),
+]
+faq_html = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in faq_rollos)
+faq_datos = {"@context": "https://schema.org", "@type": "FAQPage",
+             "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                            for q, a in faq_rollos]}
+migas_guia = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Catálogo", "item": DOM + "/"},
+    {"@type": "ListItem", "position": 2, "name": titulo_guia, "item": url_guia}]}
+descripcion = "Elige rollos térmicos de 57x40 u 80x80 mm para tu terminal o miniprinter. Pide por WhatsApp con entrega a domicilio en Aguascalientes y factura CFDI."
+cabecera = head.replace("../", "./")
+cabecera = re.sub(r"<title>.*?</title>", f"<title>{titulo_guia} | PERSA Comercializadora</title>", cabecera)
+cabecera = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{descripcion}">', cabecera)
+og = (f'<meta property="og:type" content="website"><meta property="og:title" content="{titulo_guia} | PERSA">'
+      f'<meta property="og:description" content="{descripcion}"><meta property="og:image" content="{DOM}/img/precios-rollos.jpg">'
+      f'<meta property="og:url" content="{url_guia}"><meta property="og:locale" content="es_MX"><meta name="twitter:card" content="summary_large_image">')
+cabecera = cabecera.replace("</head>", canonical(url_guia) + og + schema(NEG) + schema(pagina_guia) + schema(productos_guia)
+                            + schema(migas_guia) + schema(faq_datos) + "</head>")
+pedido = WA + quote("Hola, quiero pedir rollos térmicos. ¿Me ayudan a confirmar la medida para mi equipo?")
+guia = f"""
+<main class="w wrap guia-rollos" id="catalogo">
+<nav class="migas"><a href="./">Catálogo</a> › {titulo_guia}</nav>
+<section class="catalogo-intro">
+<h1>{titulo_guia}</h1>
+<p>En PERSA vendemos rollos térmicos de 57x40 y 80x80 mm para terminales de cobro y miniprinters de punto de venta. Entregamos a domicilio de lunes a domingo en la ciudad de Aguascalientes y emitimos factura CFDI. Haz tu pedido por WhatsApp al 449 170 5456.</p>
+<a class="btn wa" href="{pedido}">Pedir rollos por WhatsApp</a>
+<img class="precios-rollos" src="img/precios-rollos.jpg" alt="Precios de rollos térmicos con IVA. 80x80 caja de 50 rollos 1,399 pesos, 80x80 paquete de 10 a 299 pesos, 57x40 100 rollos a 749 pesos y 57x40 paquete de 10 a 89 pesos" width="1080" height="1080" fetchpriority="high">
+</section>
+<section class="faq">
+<h2>¿Qué medida necesito, 57x40 u 80x80?</h2>
+<p>Revisa la etiqueta del rollo anterior o el manual de tu equipo. El primer número indica el ancho del papel y el segundo, el diámetro exterior del rollo. Ambos se expresan en milímetros.</p>
+<p><strong>57x40 mm</strong> suele ser la medida de las terminales bancarias y miniprinters portátiles.</p>
+<p><strong>80x80 mm</strong> suele usarse en impresoras de tickets de mostrador.</p>
+<p>Compara las dos medidas con las que admite tu terminal o impresora. Si tienes dudas, mándanos por WhatsApp una foto donde se vea el modelo de tu equipo.</p>
+<div class="grid">{''.join(tarjetas)}</div>
+</section>
+<section class="faq"><h2>Precios</h2>
+<table class="tabla-precios"><thead><tr><th>Medida</th><th>Presentación</th><th>Precio con IVA</th></tr></thead><tbody>{tabla_precios}</tbody></table>
+</section>
+<section class="faq"><h2>Cómo pedir y entrega</h2>
+<p>Escríbenos por WhatsApp al 449 170 5456 con la medida, la cantidad de rollos y tu colonia. Acordamos contigo la entrega a domicilio de lunes a domingo en la ciudad de Aguascalientes. Si necesitas factura CFDI, avísanos al hacer el pedido.</p></section>
+<section class="faq"><h2>Preguntas frecuentes</h2>{faq_html}</section>
+<p class="actualizado">Actualizado el 22 de diciembre de 2026</p>
+</main>"""
+pagina(GUIA, cabecera + guia + pie.replace("../", "./") + "</body></html>", url_guia)
+
 # ---------- sitemap y robots ----------
-urls = [DOM + "/"] + [f"{DOM}/producto/{x['s']}.html" for x in TODOS]
+urls = [DOM + "/", url_guia] + [f"{DOM}/producto/{x['s']}.html" for x in TODOS]
 def lastmod(url):
     return f"<lastmod>{fechas[url]}</lastmod>" if fechas.get(url) else ""
 
@@ -211,6 +291,7 @@ llms = f"""# PERSA Comercializadora
 ## Páginas
 - [WhatsApp +52 449 170 5456](https://wa.me/524491705456)
 - [Catálogo de consumibles]({DOM}/)
+- [{titulo_guia}]({url_guia})
 - [Preguntas frecuentes]({DOM}/#preguntas)
 """
 for x in PROPIOS:

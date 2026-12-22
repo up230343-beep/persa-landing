@@ -357,3 +357,13 @@ header .w{grid-template-columns:auto minmax(0,1fr) auto;gap:16px}
  .servicio-dato+ .servicio-dato{padding-left:9px}
 }
 @media(prefers-reduced-motion:reduce){.filtros-panel{scroll-behavior:auto}}
+
+.guia-rollos{max-width:860px}
+.guia-rollos .migas{margin-top:18px;color:var(--gris);font-size:15px}
+.guia-rollos .migas a{ text-decoration:underline }
+.guia-rollos .btn,.guia-rollos .grid{margin-top:18px}
+.guia-rollos .faq>p{margin:12px 0;line-height:1.55}
+.guia-rollos .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.guia-rollos .p .f img{object-fit:contain}
+.precios-rollos{display:block;width:100%;max-width:560px;height:auto;margin:20px 0 0;border:1px solid var(--linea)}
+.tabla-precios{width:100%;max-width:560px;border-collapse:collapse;margin:12px 0 20px;background:#fff}.tabla-precios th,.tabla-precios td{padding:10px 12px;border-bottom:1px solid var(--linea);text-align:left}.tabla-precios td:last-child,.tabla-precios th:last-child{text-align:right;font-weight:700}.tabla-precios th{color:var(--gris);font-weight:600;font-size:15px}.actualizado{color:var(--gris);font-size:14px;margin:24px 0}
