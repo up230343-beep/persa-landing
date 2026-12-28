@@ -147,11 +147,22 @@ CSSF = ".ficha{display:grid;gap:24px;background:#fff;border-radius:16px;padding:
 GUIA = "rollos-termicos-aguascalientes.html"
 url_guia = f"{DOM}/{GUIA}"
 titulo_guia = "Rollos térmicos en Aguascalientes"
+# Precios con IVA de la imagen de precios (06-dic, cobrados igual el 21-dic). Sin availability para no prometer existencias.
+PRECIOS_ROLLOS = [("80x80", "Caja de 50 rollos", "1399"), ("80x80", "Paquete de 10 rollos", "299"),
+                  ("57x40", "100 rollos", "749"), ("57x40", "Paquete de 10 rollos", "89")]
+# El paquete de 6 se anuncia en redes y se vende igual (23-dic). Solo va en su ficha, la guía conserva los precios de su imagen.
+PRECIOS_FICHA = PRECIOS_ROLLOS + [("80x80", "Paquete de 6 rollos", "189")]
+def presentaciones(x):
+    medida = x.get("med", "").replace(" mm", "").replace(" × ", "x")
+    return sorted(((pres, int(v)) for m, pres, v in PRECIOS_FICHA if m == medida), key=lambda par: par[1])
 for x in TODOS:
     tit = f"{x['n']} en Aguascalientes | PERSA Comercializadora"
     comp = ", ".join(x["k"].split(", ")[:3]) if x["k"] else ""
     desc = f"{x['n']}" + (f", compatible con {comp}" if comp else "") + ". Consulta detalles y cotiza por WhatsApp."
     if len(desc) > 158: desc = f"{x['n']}. Consulta detalles y cotiza por WhatsApp."
+    pres = presentaciones(x)
+    if pres:
+        desc = f"{x['n']}. {pres[0][0]} en ${pres[0][1]:,} y {pres[-1][0].lower()} en ${pres[-1][1]:,}, con IVA. Pide por WhatsApp en Aguascalientes."
     prod = {"@context": "https://schema.org", "@type": "Product", "name": x["n"], "image": f"{DOM}/{x['f']}", "description": desc,
             **({"brand": {"@type": "Brand", "name": x["m"]}} if x["m"] and not x.get("propio") else {}), **({"mpn": x["p"]} if x["p"] else {}),
             **({"offers": {"@type": "Offer", "price": valor_precio(x), "priceCurrency": "MXN"}} if valor_precio(x) is not None else {})}
@@ -159,6 +170,13 @@ for x in TODOS:
     prod["url"] = url
     if not x.get("f"):
         prod.pop("image", None)
+    if pres:
+        prod["offers"] = [{"@type": "Offer", "name": p, "price": str(v), "priceCurrency": "MXN", "url": url,
+                           "seller": {"@id": DOM + "/#negocio"}} for p, v in pres]
+    # Google marca error en un Product sin offers, review ni aggregateRating. Sin precio se describe solo la página.
+    if "offers" not in prod:
+        prod = {"@context": "https://schema.org", "@type": "WebPage", "name": x["n"], "description": desc,
+                "url": url, "inLanguage": "es-MX", **({"image": prod["image"]} if "image" in prod else {})}
     migas = {"@context": "https://schema.org", "@type": "BreadcrumbList",
              "itemListElement": [
                  {"@type": "ListItem", "position": 1, "name": "Catálogo", "item": DOM + "/"},
@@ -166,11 +184,16 @@ for x in TODOS:
     marca = "Compatible PERSA" if x.get("propio") and x["t"] == "toner" else x["m"]
     dl = "".join(f"<dt>{a}</dt><dd>{e(b)}</dd>" for a, b in [("Marca", marca), ("Número de parte", x["p"]), ("Color", x.get("c", "")), ("Rendimiento", x["r"]), ("Medida", x.get("med", "")), ("Compatible con", x["k"])] if b)
     monto = f'<p class="precio">{precio(x)}</p>' if precio(x) else ""
+    pedir = f'<a class="btn wa" href="{wa(x)}">Cotizar por WhatsApp</a>'
+    if pres:
+        monto = ('<table class="tabla-precios"><thead><tr><th>Presentación</th><th>Precio con IVA</th></tr></thead><tbody>'
+                 + "".join(f"<tr><td>{e(p)}</td><td>${v:,}</td></tr>" for p, v in pres) + "</tbody></table>")
+        pedir = f'<a class="btn wa" href="{WA + quote("Hola, quiero pedir " + x["n"] + ".")}">Pedir por WhatsApp</a>'
     imagen = f'<img src="../{x["f"]}" alt="{e(x["n"])}" width="460" height="460">' if x.get("f") else f'<div class="medida grande">{e(x["med"])}</div>'
     body = (f'<main class="w wrap" id="catalogo"><nav class="migas"><a href="../">Catálogo</a> › {e(x["n"])}</nav>'
             f'<section class="ficha">{imagen}<div><span class="tag {"persa" if x.get("propio") and x["t"] == "toner" else ""}">{e(x.get("tag") or ("Compatible PERSA" if x.get("propio") and x["t"] == "toner" else TN.get(x["t"], "Producto")))}</span>'
             f'<h1>{e(x["n"])}</h1>{monto}<dl>{dl}</dl>'
-            f'<a class="btn wa" href="{wa(x)}">Cotizar por WhatsApp</a></div></section></main>')
+            f'{pedir}</div></section></main>')
     if x["t"] == "rollo":
         enlace = f'<p class="migas"><a href="../{GUIA}">Cómo elegir entre rollos de 57x40 y 80x80 mm</a></p>'
         body = body.replace("</div></section>", enlace + "</div></section>")
@@ -180,9 +203,6 @@ for x in TODOS:
     pagina(f"producto/{x['s']}.html", hh + body + pie + "</body></html>", url)
 
 # ---------- guía de rollos ----------
-# Precios con IVA de la imagen de precios (06-dic, cobrados igual el 21-dic). Sin availability para no prometer existencias.
-PRECIOS_ROLLOS = [("80x80", "Caja de 50 rollos", "1399"), ("80x80", "Paquete de 10 rollos", "299"),
-                  ("57x40", "100 rollos", "749"), ("57x40", "Paquete de 10 rollos", "89")]
 tabla_precios = "".join(f"<tr><td>{m} mm</td><td>{e(pres)}</td><td>${int(v):,}</td></tr>" for m, pres, v in PRECIOS_ROLLOS)
 productos_guia = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
     {"@type": "ListItem", "position": i + 1, "item": {
